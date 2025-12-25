@@ -1,0 +1,30 @@
+/* Welcome Screen */
+#welcome-screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    /* height: 100%; removed to avoid overflow with header */
+    animation: fadeIn 0.5s ease-out;
+}
+#welcome-screen h1 {
+    font-size: 3em;
+    font-weight: 200;
+    margin: 0 0 15px 0;
+    background: linear-gradient(135deg, #ffffff 0%, #a1a1aa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -1px;
+}
+#welcome-screen p {
+    color: var(--text-secondary);
+    font-size: 1.1em;
+    font-weight: 300;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}

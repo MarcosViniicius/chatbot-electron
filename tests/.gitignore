@@ -1,0 +1,12 @@
+# Test data directories
+test-data/
+coverage/
+
+# Test database files
+*.db
+*.db-shm
+*.db-wal
+
+# Test logs
+logs/
+*.log

@@ -1,0 +1,136 @@
+/* Title Bar Styles */
+#title-bar {
+    height: 38px;
+    background: rgba(10, 10, 10, 0.7);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    -webkit-app-region: drag;
+    padding: 0 15px;
+    border-bottom: 1px solid var(--glass-border);
+    border-radius: 12px 12px 0 0;
+}
+#app-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    pointer-events: none;
+    letter-spacing: 0.5px;
+}
+#window-controls {
+    display: flex;
+    gap: 8px;
+    -webkit-app-region: no-drag;
+}
+.control-btn {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.1s;
+}
+.control-btn:hover { transform: scale(1.1); }
+#min-btn { background-color: #f59e0b; box-shadow: 0 0 5px rgba(245, 158, 11, 0.5); } 
+#max-btn { background-color: #10b981; box-shadow: 0 0 5px rgba(16, 185, 129, 0.5); } 
+#close-btn { background-color: #ef4444; box-shadow: 0 0 5px rgba(239, 68, 68, 0.5); } 
+
+#main-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(0,0,0,var(--bg-opacity)) 0%, rgba(0,0,0,var(--bg-opacity)) 100%);
+    border-radius: 0 0 12px 12px;
+    height: calc(100vh - 38px); /* Subtract title bar height */
+}
+
+#main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-width: 0;
+    background-color: transparent;
+    overflow: hidden;
+}
+#header {
+    padding: 15px 25px;
+    background: rgba(20, 20, 20, var(--bg-opacity));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+#header-controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex: 1;
+}
+#menu-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-size: 1.2em;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+#menu-btn:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.05);
+}
+
+/* Header Selects - Liquid Glass Style */
+#header select {
+    background-color: rgba(0, 0, 0, 0.3);
+    color: var(--text-primary);
+    border: 1px solid var(--glass-border);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.9em;
+    outline: none;
+    cursor: pointer;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    transition: all 0.2s;
+    min-width: 150px;
+}
+
+#header select:hover {
+    background-color: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+#header select:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+#header select option {
+    background-color: #1a1a1a;
+    color: var(--text-primary);
+    padding: 10px;
+}
+
+#header label {
+    color: var(--text-secondary);
+    font-size: 0.9em;
+    font-weight: 500;
+}

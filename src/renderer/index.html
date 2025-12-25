@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electron Chatbot</title>
+    <!-- Content Security Policy -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:;">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/layout.css">
+    <link rel="stylesheet" href="styles/sidebar.css">
+    <link rel="stylesheet" href="styles/chat.css">
+    <link rel="stylesheet" href="styles/welcome.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/local-models.css">
+    <link rel="stylesheet" href="styles/highlight.css">
+</head>
+<body>
+    <div id="title-bar">
+        <div id="app-title">Electron Chatbot</div>
+        <div id="window-controls">
+            <button id="min-btn" class="control-btn" title="Minimizar"></button>
+            <button id="max-btn" class="control-btn" title="Maximizar"></button>
+            <button id="close-btn" class="control-btn" title="Fechar"></button>
+        </div>
+    </div>
+    <div id="main-layout">
+        <div id="sidebar">
+            <button id="new-chat-btn">+ Novo Chat</button>
+            <div id="history-list">
+                <!-- Lista de chats será inserida aqui -->
+            </div>
+            <button id="settings-btn">⚙ Configurações</button>
+        </div>
+        <div id="main-content">
+            <div id="header">
+                <button id="menu-btn" title="Alternar Sidebar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="9" y1="3" x2="9" y2="21"></line>
+                    </svg>
+                </button>
+                
+                <div id="header-controls">
+                    <label for="provider-select">Provedor:</label>
+                    <select id="provider-select">
+                        <option value="openrouter">OpenRouter</option>
+                        <option value="openai">OpenAI</option>
+                        <option value="anthropic">Anthropic (Claude)</option>
+                        <option value="gemini">Google Gemini</option>
+                        <option value="local">Local (HF)</option>
+                    </select>
+
+                    <label for="model-select">Modelo:</label>
+                    <select id="model-select">
+                        <option value="" disabled selected>Selecione um provedor...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="welcome-screen">
+                <h1 id="greeting-text">Bem-vindo</h1>
+                <p>Selecione um chat ou inicie uma nova conversa.</p>
+            </div>
+            <div id="chat-container">
+                <div class="message bot">Olá! Eu sou seu assistente de IA. Configure suas chaves API nas configurações (⚙) para começar.</div>
+            </div>
+            <div id="input-area">
+                <input type="text" id="message-input" placeholder="Digite sua mensagem..." autofocus>
+                <button id="send-btn" aria-label="Enviar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="19" x2="12" y2="5"></line>
+                        <polyline points="5 12 12 5 19 12"></polyline>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Configurações</h2>
+                <button class="close-modal-btn close">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Sidebar -->
+                <div class="settings-sidebar">
+                    <div class="sidebar-item active" data-target="api-section">
+                        <span class="sidebar-icon">❖</span> API e Modelos
+                    </div>
+                    <div class="sidebar-item" data-target="appearance-section">
+                        <span class="sidebar-icon">👁</span> Personalização
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="settings-content">
+                    
+                    <!-- API Section -->
+                    <div id="api-section" class="config-section active">
+                        <div class="provider-tabs">
+                            <button class="tab-btn active" data-provider="openrouter">OpenRouter</button>
+                            <button class="tab-btn" data-provider="openai">OpenAI</button>
+                            <button class="tab-btn" data-provider="anthropic">Anthropic</button>
+                            <button class="tab-btn" data-provider="gemini">Google</button>
+                            <button class="tab-btn" data-provider="local">Local (HF)</button>
+                        </div>
+
+                        <!-- OpenRouter Config -->
+                        <div id="config-openrouter" class="provider-content">
+                            <h3>OpenRouter</h3>
+                            <p style="color: #888; font-size: 13px; margin-bottom: 20px;">Acesse múltiplos modelos via OpenRouter.ai</p>
+                            
+                            <div class="status-badge status-ready">✔ Pronto</div>
+
+                            <div class="input-group">
+                                <label class="input-label">Chave de API</label>
+                                <div class="api-input-container">
+                                    <input type="password" id="key-openrouter" class="api-input" placeholder="sk-or-...">
+                                </div>
+                                <p style="color: #666; font-size: 12px; margin-top: 5px;">
+                                    Chave de API para usar modelos via OpenRouter.ai. 
+                                    <a href="https://openrouter.ai/keys" target="_blank" style="color: #3b82f6; text-decoration: none;">Obter chave aqui</a>
+                                </p>
+                            </div>
+
+                            <div class="info-box">
+                                <span>ℹ</span>
+                                <div></div>
+                            </div>
+                        </div>
+
+                        <!-- OpenAI Config -->
+                        <div id="config-openai" class="provider-content" style="display: none;">
+                            <h3>OpenAI</h3>
+                            <p style="color: #888; font-size: 13px; margin-bottom: 20px;">Acesse modelos GPT-3.5 e GPT-4 diretamente.</p>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Chave de API</label>
+                                <div class="api-input-container">
+                                    <input type="password" id="key-openai" class="api-input" placeholder="sk-...">
+                                </div>
+                                <p style="color: #666; font-size: 12px; margin-top: 5px;">
+                                    <a href="https://platform.openai.com/api-keys" target="_blank" style="color: #3b82f6; text-decoration: none;">Obter chave da OpenAI</a>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Anthropic Config -->
+                        <div id="config-anthropic" class="provider-content" style="display: none;">
+                            <h3>Anthropic</h3>
+                            <p style="color: #888; font-size: 13px; margin-bottom: 20px;">Acesse modelos Claude diretamente.</p>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Chave de API</label>
+                                <div class="api-input-container">
+                                    <input type="password" id="key-anthropic" class="api-input" placeholder="sk-ant-...">
+                                </div>
+                                <p style="color: #666; font-size: 12px; margin-top: 5px;">
+                                    <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color: #3b82f6; text-decoration: none;">Obter chave da Anthropic</a>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Gemini Config -->
+                        <div id="config-gemini" class="provider-content" style="display: none;">
+                            <h3>Google Gemini</h3>
+                            <p style="color: #888; font-size: 13px; margin-bottom: 20px;">Acesse modelos Gemini Pro e Flash.</p>
+                            
+                            <div class="input-group">
+                                <label class="input-label">Chave de API</label>
+                                <div class="api-input-container">
+                                    <input type="password" id="key-gemini" class="api-input" placeholder="AIza...">
+                                </div>
+                                <p style="color: #666; font-size: 12px; margin-top: 5px;">
+                                    <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color: #3b82f6; text-decoration: none;">Obter chave do Google AI Studio</a>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Local Config -->
+                        <div id="config-local" class="provider-content" style="display: none;">
+                            <h3>Modelos Locais (Hugging Face)</h3>
+                            <p style="color: #888; font-size: 13px; margin-bottom: 20px;">Baixe e execute modelos diretamente no seu computador.</p>
+                            
+                            <div class="local-model-list">
+                                <!-- TinyLlama -->
+                                <div class="local-model-item" data-model="tinyllama">
+                                    <div class="model-header">
+                                        <div class="model-info">
+                                            <strong>TinyLlama 1.1B Chat</strong>
+                                            <span class="model-size">~637MB • Rápido</span>
+                                        </div>
+                                        <button class="action-btn download-btn">Baixar</button>
+                                    </div>
+                                    <div class="progress-container" style="display: none;">
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+                                        <span class="progress-text">0%</span>
+                                    </div>
+                                </div>
+
+                                <!-- Phi-3 -->
+                                <div class="local-model-item" data-model="phi3">
+                                    <div class="model-header">
+                                        <div class="model-info">
+                                            <strong>Phi-3 Mini 4k</strong>
+                                            <span class="model-size">~2.4GB • Alta Qualidade</span>
+                                        </div>
+                                        <button class="action-btn download-btn">Baixar</button>
+                                    </div>
+                                    <div class="progress-container" style="display: none;">
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+                                        <span class="progress-text">0%</span>
+                                    </div>
+                                </div>
+
+                                <!-- Qwen -->
+                                <div class="local-model-item" data-model="qwen">
+                                    <div class="model-header">
+                                        <div class="model-info">
+                                            <strong>Qwen 1.5 1.8B Chat</strong>
+                                            <span class="model-size">~1.1GB • Balanceado</span>
+                                        </div>
+                                        <button class="action-btn download-btn">Baixar</button>
+                                    </div>
+                                    <div class="progress-container" style="display: none;">
+                                        <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+                                        <span class="progress-text">0%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Appearance Section -->
+                    <div id="appearance-section" class="config-section">
+                        <h3>Aparência e Tela</h3>
+                        
+                        <div class="input-group" style="margin-top: 20px;">
+                            <label class="input-label">Cor de Ênfase</label>
+                            <div class="custom-select-container" id="accent-color-container">
+                                <button class="custom-select-btn" id="accent-color-btn">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <span class="color-preview" id="current-color-preview" style="background-color: var(--accent-color);"></span>
+                                        <span id="current-accent-name">Azul</span>
+                                    </div>
+                                    <svg class="chevron-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                                </button>
+                                <div class="custom-select-menu" id="accent-color-menu">
+                                    <button class="color-option" data-color="#2563eb" data-hover="#1d4ed8" data-name="Azul">
+                                        <span class="color-preview" style="background-color: #2563eb;"></span>
+                                        Azul
+                                    </button>
+                                    <button class="color-option" data-color="#10b981" data-hover="#059669" data-name="Verde">
+                                        <span class="color-preview" style="background-color: #10b981;"></span>
+                                        Verde
+                                    </button>
+                                    <button class="color-option" data-color="#f59e0b" data-hover="#d97706" data-name="Amarelo">
+                                        <span class="color-preview" style="background-color: #f59e0b;"></span>
+                                        Amarelo
+                                    </button>
+                                    <button class="color-option" data-color="#ec4899" data-hover="#db2777" data-name="Rosa">
+                                        <span class="color-preview" style="background-color: #ec4899;"></span>
+                                        Rosa
+                                    </button>
+                                    <button class="color-option" data-color="#f97316" data-hover="#ea580c" data-name="Laranja">
+                                        <span class="color-preview" style="background-color: #f97316;"></span>
+                                        Laranja
+                                    </button>
+                                    <button class="color-option" data-color="#8b5cf6" data-hover="#7c3aed" data-name="Roxo">
+                                        <span class="color-preview" style="background-color: #8b5cf6;"></span>
+                                        Roxo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="input-group" style="margin-top: 20px;">
+                            <label class="input-label">Transparência da Janela: <span id="transparency-value">5%</span></label>
+                            <input type="range" id="transparency-slider" min="0" max="1" step="0.01" value="0.05" style="width: 100%; margin-top: 10px;">
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button id="save-settings-btn" class="btn-save">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="delete-modal" class="modal">
+        <div class="modal-content" style="max-width: 400px; height: auto; border: 1px solid var(--glass-border); background-color: rgba(20, 20, 20, 0.9);">
+            <div style="padding: 20px; border-bottom: 1px solid var(--glass-border); display: flex; justify-content: space-between; align-items: center;">
+                <h2 style="margin: 0; font-size: 18px; font-weight: 600; color: var(--text-primary);">Excluir Chat</h2>
+                <span class="close-delete" style="color: var(--text-secondary); font-size: 24px; cursor: pointer; line-height: 1; transition: color 0.2s;">&times;</span>
+            </div>
+            <div style="padding: 25px;">
+                <p style="color: var(--text-secondary); font-size: 14px; line-height: 1.6; margin-bottom: 30px; margin-top: 0;">Tem certeza que deseja excluir este chat? Esta ação não pode ser desfeita.</p>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button id="cancel-delete-btn" style="padding: 10px 20px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.2s;">Cancelar</button>
+                    <button id="confirm-delete-btn" style="padding: 10px 20px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: all 0.2s; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2);">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <script src="scripts/renderer.js"></script>
+    <script src="scripts/local-models.js"></script>
+</body>
+</html>

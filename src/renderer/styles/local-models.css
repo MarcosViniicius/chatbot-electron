@@ -1,0 +1,77 @@
+
+/* Local Models List */
+.local-model-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+.local-model-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    padding: 15px;
+    transition: background 0.2s;
+}
+.local-model-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+.model-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.model-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.model-size {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+.action-btn {
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--glass-border);
+    background: rgba(255, 255, 255, 0.1);
+    color: white;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+.action-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+.action-btn.delete-btn {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: rgba(239, 68, 68, 0.3);
+    color: #fca5a5;
+}
+.action-btn.delete-btn:hover {
+    background: rgba(239, 68, 68, 0.3);
+}
+.progress-container {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.progress-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: var(--accent-color);
+    width: 0%;
+    transition: width 0.2s;
+}
+.progress-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+    min-width: 35px;
+    text-align: right;
+}
